@@ -1,84 +1,76 @@
-# 🗑️ Poubelle intelligente – Projet IoT et IA
+# 🗑️ Poubelle intelligente – Projet IoT et Intelligence artificielle
 
 ## 1. Présentation du projet
 
-Ce projet consiste à concevoir une poubelle intelligente basée sur l'Internet des objets (IoT) et l'intelligence artificielle (IA).
+Ce projet consiste à concevoir une poubelle intelligente associant l'Internet des objets (IoT) et l'intelligence artificielle (IA).
 
-L'objectif est de faciliter la gestion des déchets grâce à un système capable de détecter le niveau de remplissage de la poubelle, de signaler lorsqu'elle est presque pleine et de prévoir son évolution à l'aide de modèles d'apprentissage automatique.
+Le système permet de mesurer automatiquement le niveau de remplissage d'une poubelle, de commander l'ouverture de son couvercle et de signaler lorsqu'elle atteint un niveau de remplissage élevé.
 
-## 2. Objectifs
+Une partie basée sur l'apprentissage automatique permet également d'étudier et de prédire l'évolution du niveau de remplissage.
 
-- Mesurer automatiquement le niveau de remplissage de la poubelle.
-- Détecter la présence d'une personne pour commander l'ouverture automatique du couvercle.
-- Déclencher une alerte lorsque la poubelle atteint un niveau de remplissage élevé.
-- Exploiter les données pour prévoir le niveau de remplissage futur.
-- Visualiser les informations sur un tableau de bord.
+## 2. Objectifs du projet
+
+- Mesurer automatiquement le niveau de remplissage.
+- Détecter la présence d'une main pour commander l'ouverture du couvercle.
+- Automatiser l'ouverture et la fermeture du couvercle.
+- Déclencher une alerte lorsque le niveau de remplissage atteint 80 %.
+- Exploiter les données à l'aide de modèles d'apprentissage automatique.
+- Prédire le niveau de remplissage une heure à l'avance.
 
 ## 3. Matériel utilisé
 
-- ESP32 : carte de commande et de communication.
-- Capteurs ultrasoniques HC-SR04 : mesure du niveau de remplissage et détection de la présence d'une main.
-- Servomoteur SG90 : ouverture et fermeture du couvercle.
-- LED rouge : signalisation visuelle.
-- Buzzer : signalisation sonore.
-- Résistance de 220 Ω.
+- **ESP32** : carte électronique de commande.
+- **Deux capteurs ultrasoniques HC-SR04** : mesure du remplissage et détection de la main.
+- **Servomoteur SG90** : ouverture et fermeture du couvercle.
+- **LED rouge** : signalisation visuelle.
+- **Buzzer** : signalisation sonore.
+- **Résistance de 220 Ω** : protection de la LED.
 
 ## 4. Technologies utilisées
 
 - **Arduino / C++** : programmation de l'ESP32.
 - **Wokwi** : simulation du circuit électronique.
 - **Python** : traitement et analyse des données.
-- **Scikit-learn** : modèles d'apprentissage automatique.
-- **Streamlit** : création du tableau de bord interactif.
-- **Pandas et Matplotlib** : manipulation et visualisation des données.
+- **Pandas et NumPy** : manipulation des données.
+- **Scikit-learn** : développement des modèles d'apprentissage automatique.
+- **Matplotlib** : visualisation des résultats.
 
-## 5. Fonctionnement du système
+## 5. Fonctionnement du système IoT
 
-1. Le capteur ultrasonique mesure le niveau de remplissage.
-2. Lorsqu'une main est détectée, le servomoteur commande l'ouverture du couvercle.
-3. Lorsque le niveau de remplissage dépasse le seuil défini, une alerte est déclenchée.
-4. Les données collectées sont exploitées pour analyser et prévoir l'évolution du remplissage.
-5. Un tableau de bord permet de visualiser les informations et les prévisions.
+1. Le premier capteur ultrasonique mesure la distance entre le capteur et les déchets.
+2. Le niveau de remplissage est calculé à partir de cette distance.
+3. Le deuxième capteur détecte la présence d'une main.
+4. Lorsqu'une main est détectée, le servomoteur ouvre automatiquement le couvercle.
+5. Lorsque le niveau de remplissage atteint 80 %, la LED rouge et le buzzer signalent une alerte.
 
-## 6. Intelligence artificielle
+## 6. Partie Intelligence artificielle
 
-Le projet utilise des modèles d'apprentissage automatique pour estimer le niveau de remplissage futur de la poubelle.
+La partie IA consiste à développer des modèles d'apprentissage automatique capables de prédire le niveau de remplissage de la poubelle une heure à l'avance.
 
-Les modèles étudiés sont :
-- La régression linéaire.
+Deux modèles sont étudiés :
+
+- La régression linéaire (Linear Regression).
 - La forêt aléatoire (Random Forest).
 
-**Remarque :** les données actuellement utilisées pour les essais sont simulées. Les performances obtenues doivent être interprétées dans ce contexte.
+Les modèles sont entraînés et évalués à l'aide d'indicateurs de performance, notamment le MAE et le coefficient de détermination R².
+
+**Remarque :** les premières expérimentations reposent sur des données simulées. Les performances obtenues ne représentent donc pas encore une validation sur des mesures réelles issues d'une poubelle physique.
 
 ## 7. Structure du dépôt
 
-- `sketch.ino` : programme de l'ESP32.
-- `diagram.json` : schéma de câblage du circuit dans Wokwi.
-- `libraries.txt` : bibliothèques nécessaires à la simulation.
-- `app.py` : application du tableau de bord Streamlit.
-- `requirements.txt` : dépendances Python.
-- `donnees_poubelle.csv` : jeu de données utilisé.
-- `poubelle_intelligente_IA.ipynb` : notebook d'analyse et de prédiction.
+- `sketch.ino` : programme de commande de l'ESP32.
+- `diagram.json` : description du circuit électronique dans Wokwi.
+- `libraries.txt` : bibliothèque nécessaire à la simulation.
+- `donnees_poubelle.csv` : jeu de données utilisé pour les expérimentations.
+- `poubelle_intelligente_IA.ipynb` : notebook Python consacré à l'analyse des données, à l'entraînement et à l'évaluation des modèles.
 
-## 8. Lancer le tableau de bord
+## 8. État du projet
 
-Installer les dépendances :
+Le projet est un prototype en cours de développement. Il comprend une simulation électronique sous Wokwi et une première expérimentation de modèles d'apprentissage automatique à partir de données simulées.
 
-```bash
-pip install -r requirements.txt
-```
+Des essais avec des mesures réelles permettront de poursuivre la validation du système et des prédictions.
 
-Lancer l'application :
-
-```bash
-streamlit run app.py
-```
-
-## 9. État du projet
-
-Projet en cours de développement. La simulation électronique, l'analyse des données et le tableau de bord constituent les différentes parties du travail. Des améliorations et des tests supplémentaires sont prévus.
-
-## 10. Auteur
+## 9. Auteur
 
 **PAPAKADYBA**
 
