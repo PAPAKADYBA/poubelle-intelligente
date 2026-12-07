@@ -1,0 +1,881 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% =========================================================
+% PACKAGES ET CONFIGURATION GENERALE
+% Compilation recommandée : pdfLaTeX (TeXstudio)
+% =========================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.7cm,bottom=2.5cm,left=2.8cm,right=2.5cm,headheight=16pt]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{appendix}
+\usepackage{eso-pic}
+
+% =========================================================
+% COULEURS : IDENTITE VISUELLE BLEU / TURQUOISE
+% =========================================================
+\definecolor{Navy}{HTML}{102A43}
+\definecolor{Blue}{HTML}{176B87}
+\definecolor{Teal}{HTML}{2A9D8F}
+\definecolor{Pale}{HTML}{EAF4F4}
+\definecolor{Gold}{HTML}{E9B44C}
+\definecolor{LightGray}{HTML}{F3F6F8}
+\definecolor{TextGray}{HTML}{465362}
+\definecolor{CodeBg}{HTML}{F5F7FA}
+
+% =========================================================
+% HYPERLIENS
+% =========================================================
+\hypersetup{
+	colorlinks=true,
+	linkcolor=Navy,
+	urlcolor=Blue,
+	citecolor=Teal,
+	pdftitle={Conception d'une poubelle intelligente - IoT et Intelligence artificielle},
+	pdfauthor={Papa Kady BA},
+	pdfsubject={Projet académique - IoT et Intelligence artificielle}
+}
+
+% =========================================================
+% MISE EN PAGE
+% =========================================================
+\setstretch{1.22}
+\setlength{\parindent}{0.6cm}
+\setlength{\parskip}{4pt}
+\captionsetup{font=small,labelfont={bf,color=Navy},justification=centering}
+\renewcommand{\contentsname}{Table des matières}
+\renewcommand{\listfigurename}{Liste des figures}
+\renewcommand{\listtablename}{Liste des tableaux}
+\renewcommand{\bibname}{Références bibliographiques}
+
+% En-têtes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{Navy}{Projet IoT et Intelligence artificielle}}
+\fancyhead[R]{\small\textcolor{Blue}{Poubelle intelligente}}
+\fancyfoot[L]{\small\textcolor{TextGray}{UAM -- UFR Sciences et Technologies}}
+\fancyfoot[R]{\small\textcolor{Navy}{Page \thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancypagestyle{plain}{
+	\fancyhf{}
+	\fancyfoot[L]{\small\textcolor{TextGray}{UAM -- UFR Sciences et Technologies}}
+	\fancyfoot[R]{\small\textcolor{Navy}{Page \thepage}}
+	\renewcommand{\headrulewidth}{0pt}
+	\renewcommand{\footrulewidth}{0.4pt}
+}
+
+% Titres de chapitres et sections
+\titleformat{\chapter}[display]
+{\normalfont\bfseries\color{Navy}}
+{\filleft\Large\chaptername\ \thechapter}
+{8pt}
+{\titlerule\vspace{1.2ex}\Huge}
+[\vspace{1ex}\titlerule]
+\titleformat{\section}
+{\Large\bfseries\color{Blue}}
+{\thesection}{0.8em}{}
+\titleformat{\subsection}
+{\large\bfseries\color{Navy}}
+{\thesubsection}{0.8em}{}
+
+% Encadrés
+\newtcolorbox{infobox}[1][]{
+	enhanced,breakable,colback=Pale,colframe=Teal,
+	boxrule=0.8pt,arc=2mm,left=3mm,right=3mm,top=2mm,bottom=2mm,
+	title=#1,fonttitle=\bfseries\color{Navy}
+}
+\newtcolorbox{resultbox}[1][]{
+	enhanced,breakable,colback=LightGray,colframe=Blue,
+	boxrule=0.8pt,arc=2mm,left=3mm,right=3mm,top=2mm,bottom=2mm,
+	title=#1,fonttitle=\bfseries\color{Navy}
+}
+
+% Macro : insère l'image si elle existe, sinon affiche un emplacement propre.
+% Les fichiers doivent être placés dans le dossier figures/.
+\newcommand{\rapportfigure}[3][0.85\textwidth]{%
+	\begin{figure}[H]
+		\centering
+		\IfFileExists{figures/#2}
+		{\includegraphics[width=#1,keepaspectratio]{figures/#2}}
+		{\fbox{\begin{minipage}[c][4.2cm][c]{0.82\textwidth}
+					\centering\textcolor{Blue}{\Large\bfseries Image à ajouter}\\[5pt]
+					\texttt{\detokenize{figures/#2}}
+		\end{minipage}}}
+		\caption{#3}
+	\end{figure}
+}
+
+% Configuration des extraits de code
+\lstdefinestyle{pythonstyle}{
+	language=Python,
+	basicstyle=\ttfamily\small,
+	backgroundcolor=\color{CodeBg},
+	keywordstyle=\color{Blue}\bfseries,
+	commentstyle=\color{Teal}\itshape,
+	stringstyle=\color{Navy},
+	numbers=left,numberstyle=\tiny\color{TextGray},
+	numbersep=8pt,breaklines=true,frame=single,
+	rulecolor=\color{LightGray},showstringspaces=false,
+	tabsize=4
+}
+\lstdefinestyle{cppstyle}{
+	language=C++,
+	basicstyle=\ttfamily\small,
+	backgroundcolor=\color{CodeBg},
+	keywordstyle=\color{Blue}\bfseries,
+	commentstyle=\color{Teal}\itshape,
+	stringstyle=\color{Navy},
+	numbers=left,numberstyle=\tiny\color{TextGray},
+	numbersep=8pt,breaklines=true,frame=single,
+	rulecolor=\color{LightGray},showstringspaces=false,
+	tabsize=4
+}
+
+% =========================================================
+% DEBUT DU DOCUMENT
+% =========================================================
+\begin{document}
+	
+	% ---------------------------------------------------------
+	% PAGE DE GARDE
+	% ---------------------------------------------------------
+	\hypersetup{pageanchor=false}
+	\begin{titlepage}
+		\thispagestyle{empty}
+		\begin{tikzpicture}[remember picture,overlay]
+			\fill[Navy] (current page.north west) rectangle ([yshift=-5.1cm]current page.north east);
+			\fill[Teal] (current page.south west) rectangle ([yshift=0.35cm]current page.south east);
+			\fill[Gold] ([xshift=-1.1cm,yshift=-1.1cm]current page.north east) circle (2.0cm);
+			\fill[Blue] ([xshift=1.0cm,yshift=-4.7cm]current page.north west) circle (1.25cm);
+		\end{tikzpicture}
+		
+		\vspace*{0.35cm}
+		\begin{center}
+			\IfFileExists{figures/logo_uam.png}
+			{\includegraphics[width=2.5cm]{figures/logo.png}}
+			{\fbox{\parbox[c][2.1cm][c]{3.2cm}{\centering\small Logo officiel\\de l'UAM à insérer}}}
+			
+			\vspace{0.35cm}
+			{\color{white}\Large\bfseries UNIVERSITÉ AMADOU MAHTAR MBOW}\\[3pt]
+			{\color{white}\large UFR SCIENCES ET TECHNOLOGIES}\\[2pt]
+			{\color{white}\normalsize Licence 3 -- Mathématiques et Modélisation}
+			
+			\vspace{2.0cm}
+			{\color{Teal}\large\bfseries RAPPORT DE PROJET ACADÉMIQUE}\\[0.5cm]
+			{\color{Navy}\Huge\bfseries CONCEPTION D'UNE}\\[0.15cm]
+			{\color{Navy}\Huge\bfseries POUBELLE INTELLIGENTE}\\[0.45cm]
+			{\color{Blue}\Large IoT et Intelligence artificielle}
+			
+			\vspace{0.6cm}
+			\begin{tcolorbox}[width=0.83\textwidth,colback=LightGray,colframe=Teal,arc=2mm,boxrule=1pt]
+				\centering
+				\large
+				\textbf{Surveillance du niveau de remplissage,}\\
+				\textbf{ouverture automatique et prédiction du remplissage}
+			\end{tcolorbox}
+			
+			\vfill
+			\begin{minipage}{0.82\textwidth}
+				\begin{tabularx}{\textwidth}{@{}>{\bfseries\color{Navy}}l X@{}}
+					Réalisé par : & Papa Kady BA\\[5pt]
+					Encadrant(e) : & \textit{Mr DIOP}\\[5pt]
+					Module : & IoT et Intelligence artificielle\\[5pt]
+					Année universitaire : & 2026--2027
+				\end{tabularx}
+			\end{minipage}
+			
+			\vspace{1.0cm}
+			{\color{Navy}\large\bfseries Année universitaire 2026--2027}
+		\end{center}
+	\end{titlepage}
+	\hypersetup{pageanchor=true}
+	
+	% ---------------------------------------------------------
+	% TABLE DES MATIERES
+	% ---------------------------------------------------------
+	\pagenumbering{roman}
+	\tableofcontents
+	\clearpage
+	\pagenumbering{arabic}
+	
+	% =========================================================
+	% INTRODUCTION GENERALE
+	% =========================================================
+	\chapter*{Introduction générale}
+	\addcontentsline{toc}{chapter}{Introduction générale}
+	
+	La gestion des déchets constitue un enjeu important pour les villes, les
+	établissements et les espaces publics. Une collecte mal organisée peut
+	entraîner le débordement des poubelles, des nuisances et une utilisation
+	inefficace des moyens de collecte. Les technologies numériques offrent des
+	possibilités pour améliorer le suivi du remplissage et anticiper les besoins
+	de vidage.
+	
+	L'Internet des objets permet de relier des capteurs, des systèmes électroniques
+	et des dispositifs de commande afin de collecter et de traiter des informations
+	sur un environnement. L'intelligence artificielle, quant à elle, permet
+	d'exploiter des données pour construire des modèles capables d'identifier
+	des tendances et de produire des prédictions.
+	
+	Dans ce contexte, le présent projet consiste à concevoir un prototype de
+	poubelle intelligente combinant une partie IoT et une partie IA. La partie
+	IoT assure la détection de la main, l'ouverture automatique du couvercle,
+	l'estimation du remplissage et le déclenchement d'une alerte lorsque le seuil
+	défini est atteint. La partie IA exploite un jeu de données simulées pour
+	prédire le niveau de remplissage une heure à l'avance.
+	
+	\section*{Problématique}
+	\addcontentsline{toc}{section}{Problématique}
+	Comment concevoir un prototype capable de surveiller automatiquement le
+	niveau de remplissage d'une poubelle, de faciliter son utilisation et
+	d'exploiter des données pour anticiper son remplissage futur ?
+	
+	\section*{Objectifs du projet}
+	\addcontentsline{toc}{section}{Objectifs du projet}
+	Les objectifs principaux sont les suivants :
+	\begin{itemize}[leftmargin=1.2cm]
+		\item concevoir un système électronique autour d'une carte ESP32 ;
+		\item détecter la présence d'une main pour commander l'ouverture du couvercle ;
+		\item estimer le niveau de remplissage à l'aide d'un capteur ultrasonique ;
+		\item déclencher une alerte lorsque le niveau mesuré atteint 80\,\% ;
+		\item générer un jeu de données simulées et l'analyser avec Python ;
+		\item entraîner et comparer deux modèles de prédiction ;
+		\item évaluer la capacité du modèle à anticiper un niveau élevé une heure à l'avance.
+	\end{itemize}
+	
+	\section*{Organisation du rapport}
+	\addcontentsline{toc}{section}{Organisation du rapport}
+	Le premier chapitre présente le contexte et les notions nécessaires. Le
+	deuxième chapitre décrit la conception de la partie IoT et son fonctionnement.
+	Le troisième chapitre est consacré à la génération et à la préparation des
+	données. Le quatrième chapitre présente l'apprentissage automatique et les
+	résultats. Enfin, le dernier chapitre discute les limites du prototype et
+	propose des perspectives d'amélioration.
+	
+	% =========================================================
+	% CHAPITRE 1
+	% =========================================================
+	\chapter{Contexte général et notions fondamentales}
+	
+	\section{Présentation de l'Internet des objets}
+	L'Internet des objets, souvent désigné par le sigle IoT (\textit{Internet of
+		Things}), regroupe des objets physiques équipés de capteurs, de dispositifs
+	de traitement et parfois de moyens de communication. Ces objets peuvent
+	mesurer des grandeurs physiques, traiter les informations collectées et
+	déclencher des actions.
+	
+	Dans notre projet, les capteurs ultrasoniques mesurent des distances. La carte
+	ESP32 traite ces mesures et commande différents actionneurs : le servomoteur,
+	la LED et le buzzer.
+	
+	\section{Présentation de l'intelligence artificielle}
+	L'intelligence artificielle regroupe des méthodes permettant à une machine
+	d'effectuer certaines tâches qui nécessitent habituellement des capacités
+	d'analyse ou de décision. Dans ce projet, nous utilisons l'apprentissage
+	automatique (\textit{Machine Learning}), qui consiste à entraîner un modèle
+	à partir d'exemples afin qu'il puisse produire des prédictions sur de nouvelles
+	observations.
+	
+	\section{Principe général de la solution}
+	La solution est organisée en deux volets complémentaires :
+	\begin{enumerate}[leftmargin=1.2cm]
+		\item \textbf{Volet IoT :} acquisition de mesures par les capteurs, traitement
+		par l'ESP32 et commande des actionneurs.
+		\item \textbf{Volet IA :} génération de données simulées, préparation des
+		variables, apprentissage des modèles et prédiction du remplissage futur.
+	\end{enumerate}
+	
+	\begin{infobox}[Périmètre réel du prototype]
+		Dans la version réalisée, les deux volets fonctionnent séparément. Le programme
+		ESP32 effectue les mesures et déclenche localement les alertes. Le notebook
+		Python utilise un jeu de données simulées pour entraîner et évaluer les modèles.
+		Aucune transmission en temps réel des mesures de l'ESP32 vers le modèle IA
+		n'est mise en œuvre dans cette version.
+	\end{infobox}
+	
+	% =========================================================
+	% CHAPITRE 2 : IOT
+	% =========================================================
+	\chapter{Conception et réalisation de la partie IoT}
+	
+	\section{Architecture matérielle}
+	Le système IoT est construit autour d'une carte ESP32. Il comporte deux
+	capteurs ultrasoniques HC-SR04, un servomoteur, une LED et un buzzer. Le premier
+	capteur est consacré à la détection de la main. Le second est utilisé pour
+	estimer la distance entre le capteur placé en haut de la poubelle et les déchets.
+	
+	\rapportfigure[0.82\textwidth]{montage_wokwi.png}{Montage électronique de la poubelle intelligente réalisé dans Wokwi.}
+	
+	\section{Rôle des composants}
+	\begin{table}[H]
+		\centering
+		\caption{Composants utilisés dans le prototype IoT}
+		\begin{tabularx}{\textwidth}{@{}l X@{}}
+			\toprule
+			\textbf{Composant} & \textbf{Rôle dans le système}\\
+			\midrule
+			ESP32 & Carte de commande qui exécute le programme et traite les mesures.\\
+			HC-SR04 (main) & Détecte la présence d'une main devant la poubelle.\\
+			HC-SR04 (niveau) & Mesure la distance jusqu'à la surface des déchets.\\
+			Servomoteur SG90 & Ouvre et ferme le couvercle.\\
+			LED & Signale visuellement un niveau de remplissage élevé.\\
+			Buzzer & Produit une alerte sonore lorsque le seuil est atteint.\\
+			Résistance & Limite le courant traversant la LED.\\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	
+	\section{Affectation des broches}
+	Les broches utilisées dans le programme sont récapitulées dans le tableau
+	suivant.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Correspondance entre les composants et les broches de l'ESP32}
+		\begin{tabular}{@{}llp{7cm}@{}}
+			\toprule
+			\textbf{Signal} & \textbf{Broche ESP32} & \textbf{Fonction}\\
+			\midrule
+			TRIG niveau & GPIO 5 & Déclenchement de la mesure du remplissage\\
+			ECHO niveau & GPIO 18 & Réception de l'écho du capteur de niveau\\
+			TRIG main & GPIO 19 & Déclenchement de la mesure de proximité\\
+			ECHO main & GPIO 21 & Réception de l'écho du capteur de main\\
+			Servomoteur & GPIO 13 & Commande de l'angle du servomoteur\\
+			LED & GPIO 26 & Commande de l'indicateur lumineux\\
+			Buzzer & GPIO 27 & Commande de l'alerte sonore\\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\section{Environnement de simulation : Wokwi}
+	Wokwi est un simulateur en ligne de circuits électroniques programmables.
+	Il permet de construire virtuellement un montage, de relier les composants
+	et de tester un programme sans disposer immédiatement de tout le matériel
+	physique. Dans ce projet, Wokwi a servi à vérifier les connexions et le
+	comportement du programme ESP32.
+	
+	Les principaux fichiers du projet sont :
+	\begin{itemize}[leftmargin=1.2cm]
+		\item \texttt{sketch.ino} : programme exécuté par l'ESP32 ;
+		\item \texttt{diagram.json} : description des composants et de leurs connexions ;
+		\item \texttt{libraries.txt} : déclaration de la bibliothèque supplémentaire
+		utilisée pour piloter le servomoteur.
+	\end{itemize}
+	
+	\section{Principe de mesure ultrasonique}
+	Le capteur HC-SR04 mesure une distance en envoyant une onde ultrasonore puis
+	en mesurant le temps nécessaire au retour de l'écho. La distance est calculée
+	par la relation :
+	\[
+	d=\frac{v\,t}{2},
+	\]
+	où $d$ représente la distance, $v$ la vitesse du son dans l'air et $t$ le
+	temps aller-retour mesuré. Le facteur 2 est nécessaire parce que l'onde
+	parcourt la distance à l'aller puis au retour.
+	
+	Dans le programme, la vitesse du son est approximée par
+	\(\SI{0.0343}{cm/\micro s}\). La distance est donc calculée en centimètres.
+	
+	\section{Estimation du niveau de remplissage}
+	La hauteur intérieure de référence est fixée à \(\SI{40}{cm}\). Lorsque la
+	distance mesurée entre le capteur et les déchets diminue, le niveau de
+	remplissage estimé augmente. Le pourcentage est calculé par :
+	\[
+	N(\%)=\frac{H-d}{H}\times 100,
+	\]
+	où $H$ est la hauteur totale de référence et $d$ la distance mesurée.
+	
+	Dans notre programme, \(H=\SI{40}{cm}\). Le résultat est limité à l'intervalle
+	[0\,;\,100] afin d'éviter des valeurs en dehors des bornes.
+	
+	\begin{infobox}[Interprétation de la mesure]
+		Cette formule fournit une estimation géométrique du niveau à partir d'une
+		mesure de distance. Elle ne calcule pas directement le volume réel des déchets.
+		La forme irrégulière des déchets et leur répartition dans la poubelle peuvent
+		influencer la mesure.
+	\end{infobox}
+	
+	\section{Fonctionnement du programme embarqué}
+	Le programme est écrit en C++ dans l'environnement Arduino et utilise la
+	bibliothèque \texttt{ESP32Servo} pour commander le servomoteur.
+	
+	\subsection{Initialisation}
+	La fonction \texttt{setup()} est exécutée une seule fois au démarrage. Elle
+	configure les broches en entrée ou en sortie, initialise la communication
+	série, attache le servomoteur à sa broche et place le couvercle en position
+	fermée.
+	
+	\subsection{Détection de la main et ouverture}
+	Le capteur dédié à la main mesure régulièrement la distance. Lorsque la
+	distance est strictement positive et inférieure à \(\SI{20}{cm}\), le programme
+	commande une rotation du servomoteur à 90 degrés. Après trois secondes, le
+	servomoteur revient à zéro degré.
+	
+	\rapportfigure[0.78\textwidth]{test_ouverture.png}{Test de détection de la main et d'ouverture automatique du couvercle dans Wokwi.}
+	
+	\subsection{Mesure du remplissage et alerte}
+	Le niveau est mesuré toutes les cinq secondes. Lorsque la mesure est valide,
+	le programme calcule le pourcentage de remplissage. Si le niveau est supérieur
+	ou égal à 80\,\%, la LED est allumée et le buzzer émet un signal sonore. Dans
+	le cas contraire, ces deux dispositifs sont désactivés.
+	
+	\rapportfigure[0.78\textwidth]{test_alerte.png}{Test de l'alerte lumineuse et sonore lorsque le niveau mesuré atteint le seuil de 80\,\%.}
+	
+	\section{Paramètres principaux}
+	\begin{table}[H]
+		\centering
+		\caption{Paramètres définis dans le programme ESP32}
+		\begin{tabular}{@{}ll@{}}
+			\toprule
+			\textbf{Paramètre} & \textbf{Valeur}\\
+			\midrule
+			Hauteur totale de référence & 40 cm\\
+			Seuil de détection de la main & 20 cm\\
+			Seuil d'alerte de remplissage & 80\,\%\\
+			Durée d'ouverture du couvercle & 3000 ms (3 s)\\
+			Période de mesure du niveau & 5000 ms (5 s)\\
+			Fréquence du buzzer en alerte & 1000 Hz\\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\section{Tests effectués}
+	Les essais de simulation ont permis de vérifier les comportements principaux :
+	\begin{itemize}[leftmargin=1.2cm]
+		\item en plaçant un objet à 10 cm du capteur de main, le couvercle s'ouvre ;
+		\item après trois secondes, le servomoteur revient à la position fermée ;
+		\item lorsque la distance de détection de la main est portée à 25 cm, le
+		couvercle ne se déclenche plus ;
+		\item avec une distance de remplissage de 8 cm, le niveau estimé dépasse
+		le seuil de 80\,\% et l'alerte est activée ;
+		\item avec une distance de remplissage de 20 cm, le niveau estimé est de
+		50\,\% et l'alerte est désactivée.
+	\end{itemize}
+	
+	\begin{resultbox}[Vérification numérique des essais]
+		Pour une hauteur de 40 cm et une distance mesurée de 8 cm :
+		\[
+		N=\frac{40-8}{40}\times100=80\,\%.
+		\]
+		Pour une distance de 20 cm :
+		\[
+		N=\frac{40-20}{40}\times100=50\,\%.
+		\]
+		Ces valeurs illustrent le principe de calcul et le seuil d'alerte programmé.
+	\end{resultbox}
+	
+	\section{Limites de la réalisation IoT}
+	La réalisation actuelle est une simulation. Plusieurs précautions seraient
+	nécessaires lors d'un déploiement physique. En particulier, la sortie ECHO
+	d'un HC-SR04 classique peut être en 5 V, alors que les entrées GPIO de l'ESP32
+	fonctionnent en logique 3,3 V. Un diviseur de tension ou un convertisseur de
+	niveau logique adapté doit donc être utilisé. Le servomoteur doit également
+	disposer d'une alimentation adaptée, avec une masse commune avec l'ESP32.
+	
+	Par ailleurs, la fonction d'ouverture utilise une attente bloquante de trois
+	secondes. Pendant cette durée, le programme ne réalise pas les autres tâches.
+	Une version améliorée pourrait utiliser une gestion non bloquante basée sur
+	l'horloge interne du microcontrôleur.
+	
+	% =========================================================
+	% CHAPITRE 3 : DONNEES ET PREPARATION
+	% =========================================================
+	\chapter{Génération et préparation des données pour l'IA}
+	
+	\section{Objectif de la partie IA}
+	L'objectif de cette partie est de construire un modèle capable d'estimer le
+	niveau de remplissage une heure à l'avance. Cette anticipation pourrait aider
+	à planifier le vidage avant que la poubelle ne soit trop remplie.
+	
+	\section{Origine des données}
+	Le notebook Python génère un jeu de données simulées. Il représente une mesure
+	toutes les 15 minutes pendant 30 jours, soit 96 mesures par jour et
+	\(30\times96=2880\) instants théoriques.
+	
+	Les données ne proviennent pas directement du capteur connecté à l'ESP32.
+	Elles sont produites par un programme qui simule des rythmes de remplissage
+	variables selon l'heure et le jour de la semaine.
+	
+	\section{Simulation du remplissage}
+	Le programme associe à chaque heure un poids qui représente une intensité
+	moyenne de remplissage. Le remplissage est supposé faible pendant la nuit,
+	plus important autour de midi et du soir. Un facteur supplémentaire augmente
+	l'intensité simulée pendant le week-end.
+	
+	Une variation aléatoire est ajoutée afin de rendre les données moins régulières.
+	Lorsque le niveau simulé atteint 90\,\%, la poubelle est considérée comme vidée
+	et le niveau revient à une valeur faible comprise entre 0\,\% et 5\,\%.
+	Enfin, un bruit aléatoire est ajouté pour représenter une imprécision de mesure.
+	
+	\rapportfigure[0.9\textwidth]{evolution_remplissage.png}{Évolution du niveau de remplissage simulé sur une période de 30 jours.}
+	
+	\section{Préparation des variables}
+	Pour entraîner un modèle, il faut distinguer les variables explicatives et
+	la valeur que l'on souhaite prédire.
+	
+	Les variables explicatives utilisées sont :
+	\begin{itemize}[leftmargin=1.2cm]
+		\item \textbf{heure :} heure de la journée, exprimée sous forme décimale ;
+		\item \textbf{jour de la semaine :} valeur comprise entre 0 et 6 ;
+		\item \textbf{niveau :} niveau de remplissage à l'instant courant ;
+		\item \textbf{niveau précédent :} niveau mesuré au pas de temps précédent.
+	\end{itemize}
+	
+	La variable cible est le niveau de remplissage situé une heure après
+	l'observation courante. Comme une mesure est effectuée toutes les 15 minutes,
+	une heure correspond à quatre pas de temps :
+	\[
+	\text{HORIZON}=4.
+	\]
+	
+	Les lignes pour lesquelles une variable décalée n'est pas disponible sont
+	supprimées avant l'apprentissage.
+	
+	\section{Séparation des données}
+	Les observations sont séparées dans l'ordre chronologique : 80\,\% pour
+	l'entraînement et 20\,\% pour le test. Cette séparation temporelle évite de
+	mélanger aléatoirement les observations futures et passées.
+	
+	Après la création des variables décalées et la suppression des lignes
+	incomplètes, le jeu de données comporte 2875 observations utilisables :
+	2300 observations pour l'entraînement et 575 pour le test.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Répartition des observations après préparation}
+		\begin{tabular}{@{}lr@{}}
+			\toprule
+			\textbf{Ensemble} & \textbf{Nombre d'observations}\\
+			\midrule
+			Entraînement (80\,\%) & 2300\\
+			Test (20\,\%) & 575\\
+			Total & 2875\\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	% =========================================================
+	% CHAPITRE 4 : MODELES IA
+	% =========================================================
+	\chapter{Apprentissage automatique et résultats}
+	
+	\section{Présentation des modèles}
+	Deux modèles de régression sont comparés afin de prédire une valeur numérique,
+	le niveau de remplissage une heure à l'avance.
+	
+	\subsection{Régression linéaire}
+	La régression linéaire cherche à représenter la relation entre les variables
+	explicatives et la variable cible par une combinaison linéaire :
+	\[
+	\widehat{y}=\beta_0+\beta_1x_1+\beta_2x_2+\cdots+\beta_px_p,
+	\]
+	où les coefficients \(\beta_i\) sont estimés à partir des données
+	d'entraînement.
+	
+	Ce modèle est simple et rapide à entraîner. Il constitue une première
+	référence pour comparer les performances.
+	
+	\subsection{Random Forest}
+	Le Random Forest est une méthode d'ensemble qui combine plusieurs arbres de
+	décision. Pour une tâche de régression, les prédictions des arbres sont
+	agrégées, généralement par moyenne. Dans notre notebook, le modèle utilise
+	200 arbres et une graine aléatoire fixée à 42 afin de rendre les résultats
+	reproductibles dans les mêmes conditions.
+	
+	\section{Entraînement des modèles}
+	Les deux modèles sont entraînés sur les mêmes variables explicatives et le
+	même ensemble d'entraînement. Ils produisent ensuite des prédictions sur
+	l'ensemble de test. Les performances sont calculées à partir de la comparaison
+	entre les valeurs prédites et les valeurs réellement présentes dans le jeu
+	de test.
+	
+	\section{Indicateurs d'évaluation}
+	Deux indicateurs sont utilisés.
+	
+	\subsection{Erreur absolue moyenne (MAE)}
+	La MAE mesure l'écart absolu moyen entre les valeurs réelles et les valeurs
+	prédites :
+	\[
+	\mathrm{MAE}=\frac{1}{n}\sum_{i=1}^{n}|y_i-\widehat{y}_i|.
+	\]
+	Une MAE plus faible indique, en moyenne, des prédictions plus proches des
+	valeurs observées. Ici, elle s'exprime en points de pourcentage de remplissage.
+	
+	\subsection{Coefficient de détermination (\texorpdfstring{$R^2$}{R2})}
+	Le coefficient \(R^2\) évalue la part de la variabilité des valeurs observées
+	expliquée par le modèle. Une valeur proche de 1 indique un bon ajustement sur
+	les données évaluées. Cet indicateur doit être interprété avec la MAE et avec
+	les caractéristiques du jeu de données.
+	
+	\section{Résultats comparatifs}
+	Les résultats obtenus sur l'ensemble de test sont présentés dans le tableau
+	suivant.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Comparaison des performances des modèles}
+		\begin{tabular}{@{}lcc@{}}
+			\toprule
+			\textbf{Modèle} & \textbf{MAE} & \textbf{$R^2$}\\
+			\midrule
+			Régression linéaire & 3,298 & 0,815\\
+			Random Forest & 2,180 & 0,903\\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	Sur ce jeu de test simulé, le Random Forest obtient une erreur absolue moyenne
+	plus faible et un coefficient de détermination plus élevé que la régression
+	linéaire. Il fournit donc les meilleurs résultats parmi les deux modèles
+	comparés dans cette expérimentation.
+	
+	\section{Comparaison entre valeurs réelles et prédictions}
+	Le graphique suivant permet de comparer l'évolution des valeurs réelles et
+	les prédictions des deux modèles sur une partie de l'ensemble de test. Il
+	permet d'observer dans quelle mesure les modèles suivent les variations du
+	niveau de remplissage.
+	
+	\rapportfigure[0.92\textwidth]{comparaison_predictions.png}{Comparaison des niveaux réels et des niveaux prédits une heure à l'avance.}
+	
+	Le graphique doit être interprété en tenant compte du caractère simulé des
+	données. Les changements brusques associés à la vidange simulée peuvent être
+	difficiles à anticiper à partir des seules variables disponibles.
+	
+	\section{Importance des variables}
+	Le modèle Random Forest permet d'estimer l'importance relative des variables
+	utilisées pour produire les prédictions. Cette mesure indique dans quelle
+	proportion les variables contribuent aux décisions des arbres du modèle.
+	
+	\rapportfigure[0.82\textwidth]{importance_variables.png}{Importance relative des variables dans le modèle Random Forest.}
+	
+	Dans l'expérience réalisée, le niveau courant apparaît comme la variable la
+	plus importante, suivi du niveau précédent. L'heure et le jour de la semaine
+	ont une importance plus faible. Cette observation concerne le modèle et les
+	données simulées utilisés ; elle ne constitue pas une relation causale.
+	
+	\section{Évaluation des alertes prédictives}
+	Une alerte prédictive est déclenchée lorsque le niveau estimé par le Random
+	Forest pour l'heure suivante est supérieur ou égal à 80\,\%. Les prédictions
+	sont comparées à la situation réellement observée dans le jeu de test.
+	
+	Les résultats obtenus sont :
+	\begin{itemize}[leftmargin=1.2cm]
+		\item 47 alertes déclenchées par le modèle ;
+		\item 52 cas réellement au-dessus ou égaux au seuil dans une heure ;
+		\item 44 alertes correctes.
+	\end{itemize}
+	
+	Ces résultats peuvent être détaillés à l'aide d'une matrice de confusion.
+	\begin{table}[H]
+		\centering
+		\caption{Matrice de confusion des alertes prédictives}
+		\begin{tabular}{@{}lcc@{}}
+			\toprule
+			& \textbf{Prédit : pas d'alerte} & \textbf{Prédit : alerte}\\
+			\midrule
+			Réel : pas d'alerte & 520 & 3\\
+			Réel : alerte & 8 & 44\\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\rapportfigure[0.78\textwidth]{resultats_alertes.png}{Matrice de confusion des alertes prédictives du modèle Random Forest.}
+	
+	Les 44 vrais positifs correspondent aux cas où le modèle a correctement
+	annoncé un niveau élevé. Les 3 faux positifs sont des alertes déclenchées
+	alors que le niveau réel n'atteignait pas le seuil. Les 8 faux négatifs
+	correspondent à des cas où le modèle n'a pas annoncé une alerte alors que
+	le niveau réel atteignait le seuil. Enfin, les 520 vrais négatifs correspondent
+	aux situations correctement identifiées comme ne nécessitant pas d'alerte.
+	
+	La précision des alertes est :
+	\[
+	\text{Précision}=\frac{44}{44+3}\times100
+	\approx 93,62\,\%.
+	\]
+	Le rappel, qui mesure la proportion des cas réellement élevés détectés, est :
+	\[
+	\text{Rappel}=\frac{44}{44+8}\times100
+	\approx 84,62\,\%.
+	\]
+	
+	\begin{resultbox}[Interprétation]
+		Sur les 47 alertes émises, 44 correspondent à un cas réellement élevé dans
+		une heure. Le modèle détecte 44 des 52 cas réellement élevés. Ces résultats
+		sont encourageants pour cette expérimentation simulée, mais ils ne suffisent
+		pas à garantir les mêmes performances sur des mesures réelles.
+	\end{resultbox}
+	
+	% =========================================================
+	% CHAPITRE 5 : DISCUSSION
+	% =========================================================
+	\chapter{Discussion générale et perspectives}
+	
+	\section{Bilan du projet}
+	Le projet a permis de mettre en œuvre deux composantes complémentaires.
+	La partie IoT montre comment un système embarqué peut mesurer une distance,
+	commander un mécanisme d'ouverture et signaler un niveau élevé. La partie IA
+	montre comment un jeu de données peut être préparé et utilisé pour entraîner
+	des modèles de prédiction.
+	
+	Les simulations ont permis de vérifier le fonctionnement attendu du programme
+	embarqué et d'étudier les performances des modèles sur un jeu de données
+	simulées.
+	
+	\section{Limites}
+	Plusieurs limites doivent être prises en compte :
+	\begin{itemize}[leftmargin=1.2cm]
+		\item le montage a été testé dans Wokwi et non validé sur un dispositif
+		physique complet ;
+		\item les données utilisées par le modèle IA sont simulées et ne proviennent
+		pas des capteurs réels ;
+		\item la partie IoT et la partie IA ne communiquent pas directement ;
+		\item l'estimation du niveau à partir d'une seule distance ne représente
+		pas nécessairement le volume réel de déchets ;
+		\item les performances du modèle sont évaluées sur un jeu de test issu du
+		même processus de simulation.
+	\end{itemize}
+	
+	\section{Perspectives d'amélioration}
+	Plusieurs évolutions peuvent être envisagées :
+	\begin{enumerate}[leftmargin=1.2cm]
+		\item réaliser le montage sur du matériel physique ;
+		\item sécuriser électriquement les entrées de l'ESP32 et améliorer
+		l'alimentation du servomoteur ;
+		\item collecter des mesures réelles de remplissage sur plusieurs jours ;
+		\item entraîner et évaluer les modèles IA sur ces données réelles ;
+		\item mettre en place une communication entre l'ESP32 et un ordinateur,
+		un serveur ou une plateforme de stockage ;
+		\item transmettre les mesures au modèle IA afin de produire des prédictions
+		à partir des données réelles ;
+		\item améliorer le programme embarqué pour éviter les attentes bloquantes.
+	\end{enumerate}
+	
+	\begin{infobox}[Évolution vers un système intégré]
+		Une intégration complète consisterait à transmettre les mesures de l'ESP32
+		vers un système de traitement où le modèle IA pourrait prédire le remplissage
+		futur. Cette étape n'est pas réalisée dans la version actuelle ; elle constitue
+		une perspective de développement.
+	\end{infobox}
+	
+	% =========================================================
+	% CONCLUSION
+	% =========================================================
+	\chapter*{Conclusion générale}
+	\addcontentsline{toc}{chapter}{Conclusion générale}
+	
+	Ce projet avait pour objectif de concevoir une poubelle intelligente en
+	associant l'Internet des objets et l'intelligence artificielle. La partie
+	IoT a été développée autour d'une carte ESP32 et de capteurs ultrasoniques.
+	Elle permet de détecter une main, de commander l'ouverture du couvercle,
+	d'estimer le niveau de remplissage et de déclencher une alerte lumineuse et
+	sonore lorsque le seuil de 80\,\% est atteint. Le fonctionnement a été vérifié
+	à l'aide du simulateur Wokwi.
+	
+	La partie IA a été développée en Python à partir de données simulées sur
+	30 jours. Deux modèles ont été entraînés et comparés pour prédire le niveau
+	de remplissage une heure à l'avance. Le Random Forest a obtenu les meilleurs
+	résultats sur l'ensemble de test, avec une MAE de 2,180 et un coefficient
+	\(R^2\) de 0,903. L'analyse des alertes prédictives a également montré une
+	précision de 93,62\,\% et un rappel de 84,62\,\% sur les données simulées.
+	
+	Ainsi, le travail réalisé constitue un prototype pédagogique qui illustre
+	l'utilisation conjointe de l'IoT et de l'apprentissage automatique dans le
+	suivi des déchets. Il reste toutefois nécessaire de collecter des données
+	réelles et de connecter les deux composantes pour aboutir à un système
+	entièrement intégré et validé en conditions réelles.
+	
+	% =========================================================
+	% BIBLIOGRAPHIE
+	% =========================================================
+	\begin{thebibliography}{9}
+		\addcontentsline{toc}{chapter}{Références bibliographiques}
+		
+		\bibitem{esp32}
+		Espressif Systems,
+		\textit{ESP32 Series Datasheet},
+		documentation technique,
+		\url{https://www.espressif.com/}.
+		
+		\bibitem{arduino}
+		Arduino,
+		\textit{Arduino Documentation},
+		\url{https://docs.arduino.cc/}.
+		
+		\bibitem{wokwi}
+		Wokwi,
+		\textit{Wokwi -- Online Electronics Simulator},
+		\url{https://wokwi.com/}.
+		
+		\bibitem{python}
+		Python Software Foundation,
+		\textit{Python Documentation},
+		\url{https://docs.python.org/3/}.
+		
+		\bibitem{pandas}
+		The pandas development team,
+		\textit{pandas Documentation},
+		\url{https://pandas.pydata.org/docs/}.
+		
+		\bibitem{sklearn}
+		scikit-learn developers,
+		\textit{scikit-learn User Guide},
+		\url{https://scikit-learn.org/stable/user_guide.html}.
+		
+	\end{thebibliography}
+	
+	% =========================================================
+	% ANNEXES
+	% =========================================================
+	\begin{appendices}
+		\chapter{Principaux paramètres du programme ESP32}
+		Le programme embarqué utilise notamment les paramètres suivants :
+		\begin{lstlisting}[style=cppstyle,caption={Paramètres de configuration du prototype}]
+			const float HAUTEUR_TOTALE = 40.0;
+			const float SEUIL_MAIN = 20.0;
+			const float SEUIL_ALERTE = 80.0;
+			const unsigned long DUREE_OUVERTURE = 3000;
+			const unsigned long PERIODE_MESURE = 5000;
+		\end{lstlisting}
+		
+		\chapter{Organisation des fichiers du projet}
+		Le dépôt GitHub du projet contient les principaux fichiers suivants :
+		\begin{itemize}[leftmargin=1.2cm]
+			\item \texttt{sketch.ino} : code de la partie ESP32 ;
+			\item \texttt{diagram.json} : schéma de câblage Wokwi ;
+			\item \texttt{libraries.txt} : bibliothèque additionnelle ;
+			\item \texttt{poubelle\_intelligente\_IA.ipynb} : notebook de la partie IA ;
+			\item \texttt{donnees\_poubelle.csv} : données simulées exportées ;
+			\item \texttt{requirements.txt} : bibliothèques Python nécessaires ;
+			\item \texttt{README.md} : présentation du dépôt.
+		\end{itemize}
+		
+		\noindent Dépôt GitHub :
+		\url{https://github.com/PAPAKADYBA/poubelle-intelligente}
+		
+	\end{appendices}
+	
+\end{document}
