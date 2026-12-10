@@ -29,7 +29,7 @@ def prediction():
 
     try:
         # Extraction des quatre variables
-        heure = int(donnees["heure"])
+        heure = float(donnees["heure"])
         jour_semaine = int(donnees["jour_semaine"])
         niveau = float(donnees["niveau"])
         niveau_prec = float(donnees["niveau_prec"])
